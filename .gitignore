@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# Build output
+lib/
+dist/
+coverage/
+*.tgz
+
+# OS / editor
+.DS_Store
+*.log

@@ -1,0 +1,58 @@
+# Collection-level CI for plugins/dsh-session-supervisor.
+#
+# Adapted from plugins/dsh-session-supervisor/.github/workflows/ci.yml (the
+# plugin's standalone config). GitHub Actions only executes workflows at the
+# repository root, so the operative copy lives here; keep both in sync when
+# changing CI steps.
+#
+# `pnpm run test:profile-install` is intentionally NOT part of this
+# collection-level pipeline: scripts/profile-install-smoke.mjs drives the real
+# `dsh` CLI and defaults DSH_BIN to an adjacent DeepSeek Harness source
+# checkout (<checkout>/apps/cli/src/bin.ts), which does not exist in this
+# repository. Run it locally with a real `dsh` executable:
+#
+#   cd plugins/dsh-session-supervisor && DSH_BIN="dsh" pnpm run test:profile-install
+
+name: session-supervisor-ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/dsh-session-supervisor/**'
+      - '.github/workflows/session-supervisor-ci.yml'
+  pull_request:
+    paths:
+      - 'plugins/dsh-session-supervisor/**'
+      - '.github/workflows/session-supervisor-ci.yml'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: plugins/dsh-session-supervisor
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        node: ['22.19.0', '24']
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+          cache-dependency-path: plugins/dsh-session-supervisor/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run coverage
+      - run: pnpm run build
+      - run: pnpm exec publint
+      - run: npm pack --dry-run
+      - run: pnpm run test:loader
