@@ -12,6 +12,7 @@ Community plugin collection for [DeepSeek Harness](https://github.com/deepseek-a
 | --- | --- | --- | --- |
 | [dsh-session-supervisor](plugins/dsh-session-supervisor/README.en.md) | `0.1.0-beta.0` | developer preview | self-contained pnpm package |
 | [dsh-dream-reflection](plugins/dsh-dream-reflection/README.md) | `0.1.0-rc.1` | release candidate (local development) | built and tested inside a DeepSeek Harness checkout |
+| [dsh-browser-automation](plugins/dsh-browser-automation/README.en.md) | `0.1.0-rc.1` | Local acceptance passed (not on npm) | Self-contained pnpm workspace; per-file 100% coverage gate; real-harness install acceptance |
 
 ### dsh-session-supervisor
 

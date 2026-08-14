@@ -12,6 +12,7 @@
 | --- | --- | --- | --- |
 | [dsh-session-supervisor](plugins/dsh-session-supervisor/README.md) | `0.1.0-beta.0` | 开发者预览 | 自包含 pnpm 包 |
 | [dsh-dream-reflection](plugins/dsh-dream-reflection/README.zh.md) | `0.1.0-rc.1` | 发布候选（本地开发） | 在 DeepSeek Harness checkout 内构建与测试 |
+| [dsh-browser-automation](plugins/dsh-browser-automation/README.md) | `0.1.0-rc.1` | 本地验收通过（未发布 npm） | 自包含 pnpm workspace；每文件 100% 覆盖率硬闸门；真实 Harness 安装验收 |
 
 ### dsh-session-supervisor
 
