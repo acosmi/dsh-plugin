@@ -1,0 +1,55 @@
+# dsh-plugin
+
+Community plugin collection for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).
+
+> 中文文档：[README.md](README.md)
+
+> **Community plugins — not DeepSeek official products.** There is no official endorsement, review, or store listing for these plugins. DeepSeek Harness is in developer preview; compatibility can break at any time. Pin versions and never install `latest`.
+
+## Plugins
+
+| Plugin | Version | Status | Build / test |
+| --- | --- | --- | --- |
+| [dsh-session-supervisor](plugins/dsh-session-supervisor/README.en.md) | `0.1.0-beta.0` | developer preview | self-contained pnpm package |
+| [dsh-dream-reflection](plugins/dsh-dream-reflection/README.md) | `0.1.0-rc.1` | release candidate (local development) | built and tested inside a DeepSeek Harness checkout |
+
+### dsh-session-supervisor
+
+A durable, bounded lifecycle supervisor with scheduled evaluation for live DeepSeek Harness sessions. Maintenance transactions, an incident state machine, budget accounting, and durable receipts over session lifecycle facts. See [README.en.md](plugins/dsh-session-supervisor/README.en.md) (中文：[README.md](plugins/dsh-session-supervisor/README.md)).
+
+Self-contained pnpm package — development and CI run from the plugin directory:
+
+```sh
+cd plugins/dsh-session-supervisor
+pnpm install
+pnpm run typecheck
+pnpm run test          # vitest; `pnpm run coverage` enforces the 100% gate
+pnpm run build
+```
+
+Compatibility baseline: npm-pinned `@deepseek-ai/dsh-*` `0.1.0-rc.6`, Node `^22.19.0 || >=24.0.0`, pnpm ≥ 10. See [docs/compatibility.md](plugins/dsh-session-supervisor/docs/compatibility.md).
+
+### dsh-dream-reflection
+
+Scheduled dream-reflection plugin: bounded, redacted, quarantine-reviewed memory cards over workspace sessions. Cards enter quarantine first; only cards approved by a human via `/dream approve` become dynamic context. See [README.md](plugins/dsh-dream-reflection/README.md) (Chinese-only docs).
+
+This package is developed and tested **inside a DeepSeek Harness checkout** as an out-of-tree plugin: its `tsconfig.json` and `vitest.config.ts` resolve the harness source plane (`../../tsconfig.base.json`, `../../vitest.shared.ts`), and its `node_modules/@deepseek-ai/*` are symlinks into the harness packages. Build and test commands therefore run from the harness checkout, as documented in [CONTRIBUTING.md](plugins/dsh-dream-reflection/CONTRIBUTING.md). Compatibility baseline: harness `0.1.0-rc.5`, Node `^22.19 || >=24`.
+
+## Repository layout
+
+```
+plugins/                        one directory per plugin; each is a self-contained package
+  dsh-session-supervisor/       pnpm package; .github/ keeps its standalone CI config
+  dsh-dream-reflection/         source package (build/test plane lives in a harness checkout)
+.github/workflows/              collection-level CI (root-level workflows only)
+```
+
+**CI note.** GitHub Actions executes only workflows under the repository-root `.github/workflows`. Each plugin keeps its own standalone CI configuration under its directory for the day the plugin is extracted into its own repository; the operative collection-level pipeline for `dsh-session-supervisor` is [.github/workflows/session-supervisor-ci.yml](.github/workflows/session-supervisor-ci.yml). The `test:profile-install` smoke step is intentionally not part of the collection pipeline: it drives the real `dsh` CLI from an adjacent harness source checkout — run it locally with `DSH_BIN` pointing at a real `dsh` executable.
+
+## Security
+
+Each plugin ships its own security docs: [SECURITY.md](plugins/dsh-session-supervisor/SECURITY.md) / [threat model](plugins/dsh-session-supervisor/docs/threat-model.md) for dsh-session-supervisor; [SECURITY.md](plugins/dsh-dream-reflection/SECURITY.md) / [THREAT_MODEL.md](plugins/dsh-dream-reflection/THREAT_MODEL.md) for dsh-dream-reflection. Report vulnerabilities per the plugin's disclosure policy; do not file public issues with exploit details.
+
+## License
+
+Each plugin is licensed under its own terms — both are MIT. See the `LICENSE` file inside each plugin directory. The repository-level files are MIT-licensed as well (`LICENSE` at the root).

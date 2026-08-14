@@ -1,53 +1,55 @@
 # dsh-plugin
 
-Community plugin collection for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的社区插件集合。
 
-> **Community plugins — not DeepSeek official products.** There is no official endorsement, review, or store listing for these plugins. DeepSeek Harness is in developer preview; compatibility can break at any time. Pin versions and never install `latest`.
+> English：[README.en.md](README.en.md)
 
-## Plugins
+> **社区插件，不是 DeepSeek 官方产品。** 不存在官方背书、审核或商店收录。DeepSeek Harness 尚在 developer preview，兼容性随时可能破坏；请按发布逐个锁定版本，不要裸装 `latest`。
 
-| Plugin | Version | Status | Build / test |
+## 插件列表
+
+| 插件 | 版本 | 状态 | 构建 / 测试 |
 | --- | --- | --- | --- |
-| [dsh-session-supervisor](plugins/dsh-session-supervisor/README.en.md) | `0.1.0-beta.0` | developer preview | self-contained pnpm package |
-| [dsh-dream-reflection](plugins/dsh-dream-reflection/README.md) | `0.1.0-rc.1` | release candidate (local development) | built and tested inside a DeepSeek Harness checkout |
+| [dsh-session-supervisor](plugins/dsh-session-supervisor/README.md) | `0.1.0-beta.0` | 开发者预览 | 自包含 pnpm 包 |
+| [dsh-dream-reflection](plugins/dsh-dream-reflection/README.zh.md) | `0.1.0-rc.1` | 发布候选（本地开发） | 在 DeepSeek Harness checkout 内构建与测试 |
 
 ### dsh-session-supervisor
 
-A durable, bounded lifecycle supervisor with scheduled evaluation for live DeepSeek Harness sessions. Maintenance transactions, an incident state machine, budget accounting, and durable receipts over session lifecycle facts. See [README.en.md](plugins/dsh-session-supervisor/README.en.md) (中文：[README.md](plugins/dsh-session-supervisor/README.md)).
+面向活跃 DeepSeek Harness 会话的、可持久、有预算的生命周期监督插件：维护事务、incident 状态机、预算台账与持久收据，只依据会话生命周期事实做判断。见 [README.md](plugins/dsh-session-supervisor/README.md)（English：[README.en.md](plugins/dsh-session-supervisor/README.en.md)）。
 
-Self-contained pnpm package — development and CI run from the plugin directory:
+自包含 pnpm 包，开发与 CI 都在插件目录内运行：
 
 ```sh
 cd plugins/dsh-session-supervisor
 pnpm install
 pnpm run typecheck
-pnpm run test          # vitest; `pnpm run coverage` enforces the 100% gate
+pnpm run test          # vitest；`pnpm run coverage` 为 100% 覆盖率硬闸门
 pnpm run build
 ```
 
-Compatibility baseline: npm-pinned `@deepseek-ai/dsh-*` `0.1.0-rc.6`, Node `^22.19.0 || >=24.0.0`, pnpm ≥ 10. See [docs/compatibility.md](plugins/dsh-session-supervisor/docs/compatibility.md).
+兼容基线：npm 钉版 `@deepseek-ai/dsh-*` `0.1.0-rc.6`、Node `^22.19.0 || >=24.0.0`、pnpm ≥ 10。详见 [docs/compatibility.md](plugins/dsh-session-supervisor/docs/compatibility.md)。
 
 ### dsh-dream-reflection
 
-Scheduled dream-reflection plugin: bounded, redacted, quarantine-reviewed memory cards over workspace sessions. Cards enter quarantine first; only cards approved by a human via `/dream approve` become dynamic context. See [README.md](plugins/dsh-dream-reflection/README.md) (中文：[README.zh.md](plugins/dsh-dream-reflection/README.zh.md)).
+定时做梦反思插件：对同一工作区的顶层会话做有界、脱敏、可追溯的定期反思，生成结构化反思卡片；卡片先进入隔离区（quarantine），只有人类通过 `/dream approve` 批准的卡片才会作为动态上下文进入后续模型请求。见 [README.zh.md](plugins/dsh-dream-reflection/README.zh.md)。
 
-This package is developed and tested **inside a DeepSeek Harness checkout** as an out-of-tree plugin: its `tsconfig.json` and `vitest.config.ts` resolve the harness source plane (`../../tsconfig.base.json`, `../../vitest.shared.ts`), and its `node_modules/@deepseek-ai/*` are symlinks into the harness packages. Build and test commands therefore run from the harness checkout, as documented in [CONTRIBUTING.md](plugins/dsh-dream-reflection/CONTRIBUTING.md). Compatibility baseline: harness `0.1.0-rc.5`, Node `^22.19 || >=24`.
+本包作为**树外插件**在 DeepSeek Harness checkout 内开发与测试：其 `tsconfig.json` 与 `vitest.config.ts` 解析 Harness 源码平面（`../../tsconfig.base.json`、`../../vitest.shared.ts`），`node_modules/@deepseek-ai/*` 是指向 Harness 包目录的 symlink。因此构建与测试命令需在 Harness checkout 内执行，详见 [CONTRIBUTING.md](plugins/dsh-dream-reflection/CONTRIBUTING.md)。兼容基线：Harness `0.1.0-rc.5`、Node `^22.19 || >=24`。
 
-## Repository layout
+## 仓库布局
 
 ```
-plugins/                        one directory per plugin; each is a self-contained package
-  dsh-session-supervisor/       pnpm package; .github/ keeps its standalone CI config
-  dsh-dream-reflection/         source package (build/test plane lives in a harness checkout)
-.github/workflows/              collection-level CI (root-level workflows only)
+plugins/                        每个插件一个目录，各自为自包含包
+  dsh-session-supervisor/       pnpm 包；.github/ 保留其独立仓库形态的 CI 配置
+  dsh-dream-reflection/         源码包（构建/测试平面位于 Harness checkout 内）
+.github/workflows/              集合级 CI（只有仓库根级的 workflows 会被执行）
 ```
 
-**CI note.** GitHub Actions executes only workflows under the repository-root `.github/workflows`. Each plugin keeps its own standalone CI configuration under its directory for the day the plugin is extracted into its own repository; the operative collection-level pipeline for `dsh-session-supervisor` is [.github/workflows/session-supervisor-ci.yml](.github/workflows/session-supervisor-ci.yml). The `test:profile-install` smoke step is intentionally not part of the collection pipeline: it drives the real `dsh` CLI from an adjacent harness source checkout — run it locally with `DSH_BIN` pointing at a real `dsh` executable.
+**CI 说明。** GitHub Actions 只执行仓库根 `.github/workflows` 下的工作流。各插件目录内保留自己的独立 CI 配置，供将来插件被拆分为独立仓库时使用；本集合内实际生效的 `dsh-session-supervisor` 流水线是 [.github/workflows/session-supervisor-ci.yml](.github/workflows/session-supervisor-ci.yml)。`test:profile-install` smoke 步骤刻意不进入集合流水线：它需要旁边 Harness 源码 checkout 里的真实 `dsh` CLI —— 本地可把 `DSH_BIN` 指向真实 `dsh` 可执行文件来运行。
 
-## Security
+## 安全
 
-Each plugin ships its own [SECURITY.md](plugins/dsh-dream-reflection/SECURITY.md) / [threat model](plugins/dsh-dream-reflection/THREAT_MODEL.md). Report vulnerabilities per the plugin's disclosure policy; do not file public issues with exploit details.
+每个插件自带安全文档：dsh-session-supervisor 的 [SECURITY.md](plugins/dsh-session-supervisor/SECURITY.md) / [威胁模型](plugins/dsh-session-supervisor/docs/threat-model.md)；dsh-dream-reflection 的 [SECURITY.md](plugins/dsh-dream-reflection/SECURITY.md) / [THREAT_MODEL.md](plugins/dsh-dream-reflection/THREAT_MODEL.md)。请按各插件的披露政策报告漏洞，不要在公开 issue 里贴利用细节。
 
-## License
+## 许可证
 
-Each plugin is licensed under its own terms — both are MIT. See the `LICENSE` file inside each plugin directory. The repository-level files are MIT-licensed as well (`LICENSE` at the root).
+各插件按其自身条款许可 —— 目前两者均为 MIT，见各插件目录内的 `LICENSE`。仓库级文件亦为 MIT（根目录 `LICENSE`）。
