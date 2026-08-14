@@ -36,12 +36,31 @@ Scheduled dream-reflection plugin: bounded, redacted, quarantine-reviewed memory
 
 This package is developed and tested **inside a DeepSeek Harness checkout** as an out-of-tree plugin: its `tsconfig.json` and `vitest.config.ts` resolve the harness source plane (`../../tsconfig.base.json`, `../../vitest.shared.ts`), and its `node_modules/@deepseek-ai/*` are symlinks into the harness packages. Build and test commands therefore run from the harness checkout, as documented in [CONTRIBUTING.md](plugins/dsh-dream-reflection/CONTRIBUTING.md). Compatibility baseline: harness `0.1.0-rc.5`, Node `^22.19 || >=24`.
 
+### dsh-browser-automation
+
+Isolated public-web browser automation plugin family: open public pages, read bounded semantic snapshots, perform controlled interactions, and capture screenshots inside an isolated Chromium context — without inheriting the user's logins, profiles, or secrets. Four packages (Service Definition / Playwright provider / tool Consumer / profile bundle) form a complete capability seam; write actions require one-shot human approval with TOCTOU re-verification at the action site, full-chain egress, and operation-scoped network leases. See [README.en.md](plugins/dsh-browser-automation/README.en.md) (中文：[README.md](plugins/dsh-browser-automation/README.md)).
+
+Self-contained pnpm workspace — development and acceptance run from the plugin directory:
+
+```sh
+cd plugins/dsh-browser-automation
+pnpm install
+pnpm run typecheck
+pnpm run test          # vitest; includes real-Chrome integration (self-skips without Chrome)
+pnpm run test:coverage # per-file 100% hard gate
+pnpm run build
+node scripts/exports-check.mjs
+```
+
+Real-harness acceptance (run inside a DeepSeek Harness checkout, isolated DSH_HOME): `node plugins/dsh-browser-automation/scripts/acceptance.mjs` — CLI install → composed dump → official boot() mount assertions → tarball pack/install → keyless read-only call → uninstall; the whole chain exits 0. Compatibility baseline: harness local `master` (`47f94385`), Node `^22.19.0 || >=24.0.0`, pnpm 11 (corepack-pinned), Chrome 151 (verified on macOS); other platforms per [docs/compatibility.md](plugins/dsh-browser-automation/docs/compatibility.md).
+
 ## Repository layout
 
 ```
 plugins/                        one directory per plugin; each is a self-contained package
   dsh-session-supervisor/       pnpm package; .github/ keeps its standalone CI config
   dsh-dream-reflection/         source package (build/test plane lives in a harness checkout)
+  dsh-browser-automation/       self-contained pnpm workspace (four packages + acceptance script)
 .github/workflows/              collection-level CI (root-level workflows only)
 ```
 
@@ -49,8 +68,8 @@ plugins/                        one directory per plugin; each is a self-contain
 
 ## Security
 
-Each plugin ships its own security docs: [SECURITY.md](plugins/dsh-session-supervisor/SECURITY.md) / [threat model](plugins/dsh-session-supervisor/docs/threat-model.md) for dsh-session-supervisor; [SECURITY.md](plugins/dsh-dream-reflection/SECURITY.md) / [THREAT_MODEL.md](plugins/dsh-dream-reflection/THREAT_MODEL.md) for dsh-dream-reflection. Report vulnerabilities per the plugin's disclosure policy; do not file public issues with exploit details.
+Each plugin ships its own security docs: [SECURITY.md](plugins/dsh-session-supervisor/SECURITY.md) / [threat model](plugins/dsh-session-supervisor/docs/threat-model.md) for dsh-session-supervisor; [SECURITY.md](plugins/dsh-dream-reflection/SECURITY.md) / [THREAT_MODEL.md](plugins/dsh-dream-reflection/THREAT_MODEL.md) for dsh-dream-reflection; [SECURITY.md](plugins/dsh-browser-automation/SECURITY.md) / [threat model](plugins/dsh-browser-automation/docs/threat-model.md) for dsh-browser-automation. Report vulnerabilities per the plugin's disclosure policy; do not file public issues with exploit details.
 
 ## License
 
-Each plugin is licensed under its own terms — both are MIT. See the `LICENSE` file inside each plugin directory. The repository-level files are MIT-licensed as well (`LICENSE` at the root).
+Each plugin is licensed under its own terms — all three are MIT. See the `LICENSE` file inside each plugin directory. The repository-level files are MIT-licensed as well (`LICENSE` at the root).

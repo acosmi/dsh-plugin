@@ -36,12 +36,31 @@ pnpm run build
 
 本包作为**树外插件**在 DeepSeek Harness checkout 内开发与测试：其 `tsconfig.json` 与 `vitest.config.ts` 解析 Harness 源码平面（`../../tsconfig.base.json`、`../../vitest.shared.ts`），`node_modules/@deepseek-ai/*` 是指向 Harness 包目录的 symlink。因此构建与测试命令需在 Harness checkout 内执行，详见 [CONTRIBUTING.md](plugins/dsh-dream-reflection/CONTRIBUTING.md)。兼容基线：Harness `0.1.0-rc.5`、Node `^22.19 || >=24`。
 
+### dsh-browser-automation
+
+隔离式公共网页浏览器自动化插件族：在隔离 Chromium 上下文中打开公共网页、读取有界语义快照、执行受控交互并获取截图，不继承用户登录态、配置或秘密。四个包（Service Definition / Playwright Provider / 工具 Consumer / Profile Bundle）构成完整 capability seam；写动作逐次人工批准并在动作现场 TOCTOU 复验，全链 egress 与操作级网络租约。见 [README.md](plugins/dsh-browser-automation/README.md)（English：[README.en.md](plugins/dsh-browser-automation/README.en.md)）。
+
+自包含 pnpm workspace，开发与验收都在插件目录内运行：
+
+```sh
+cd plugins/dsh-browser-automation
+pnpm install
+pnpm run typecheck
+pnpm run test          # vitest；含真实 Chrome 集成（无 Chrome 时自跳过）
+pnpm run test:coverage # 每文件 100% 覆盖率硬闸门
+pnpm run build
+node scripts/exports-check.mjs
+```
+
+真实 Harness 验收（在 DeepSeek Harness checkout 内运行，隔离 DSH_HOME）：`node plugins/dsh-browser-automation/scripts/acceptance.mjs` —— CLI 安装 → 组合 → 官方 boot() 挂载断言 → tarball 打包/安装 → keyless 只读调用 → 卸载，全链路 exit 0。兼容基线：Harness 本地 `master`（`47f94385`）、Node `^22.19.0 || >=24.0.0`、pnpm 11（corepack 钉版）、Chrome 151（macOS 实测）；其余平台见 [docs/compatibility.md](plugins/dsh-browser-automation/docs/compatibility.md)。
+
 ## 仓库布局
 
 ```
 plugins/                        每个插件一个目录，各自为自包含包
   dsh-session-supervisor/       pnpm 包；.github/ 保留其独立仓库形态的 CI 配置
   dsh-dream-reflection/         源码包（构建/测试平面位于 Harness checkout 内）
+  dsh-browser-automation/       自包含 pnpm workspace（四个包 + 验收脚本）
 .github/workflows/              集合级 CI（只有仓库根级的 workflows 会被执行）
 ```
 
@@ -49,8 +68,8 @@ plugins/                        每个插件一个目录，各自为自包含包
 
 ## 安全
 
-每个插件自带安全文档：dsh-session-supervisor 的 [SECURITY.md](plugins/dsh-session-supervisor/SECURITY.md) / [威胁模型](plugins/dsh-session-supervisor/docs/threat-model.md)；dsh-dream-reflection 的 [SECURITY.md](plugins/dsh-dream-reflection/SECURITY.md) / [THREAT_MODEL.md](plugins/dsh-dream-reflection/THREAT_MODEL.md)。请按各插件的披露政策报告漏洞，不要在公开 issue 里贴利用细节。
+每个插件自带安全文档：dsh-session-supervisor 的 [SECURITY.md](plugins/dsh-session-supervisor/SECURITY.md) / [威胁模型](plugins/dsh-session-supervisor/docs/threat-model.md)；dsh-dream-reflection 的 [SECURITY.md](plugins/dsh-dream-reflection/SECURITY.md) / [THREAT_MODEL.md](plugins/dsh-dream-reflection/THREAT_MODEL.md)；dsh-browser-automation 的 [SECURITY.md](plugins/dsh-browser-automation/SECURITY.md) / [威胁模型](plugins/dsh-browser-automation/docs/threat-model.md)。请按各插件的披露政策报告漏洞，不要在公开 issue 里贴利用细节。
 
 ## 许可证
 
-各插件按其自身条款许可 —— 目前两者均为 MIT，见各插件目录内的 `LICENSE`。仓库级文件亦为 MIT（根目录 `LICENSE`）。
+各插件按其自身条款许可 —— 目前三者均为 MIT，见各插件目录内的 `LICENSE`。仓库级文件亦为 MIT（根目录 `LICENSE`）。
