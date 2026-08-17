@@ -13,6 +13,7 @@ Community plugin collection for [DeepSeek Harness](https://github.com/deepseek-a
 | [dsh-session-supervisor](plugins/dsh-session-supervisor/README.en.md) | `0.1.0-beta.0` | developer preview | self-contained pnpm package |
 | [dsh-dream-reflection](plugins/dsh-dream-reflection/README.md) | `0.1.0-rc.1` | release candidate (local development) | built and tested inside a DeepSeek Harness checkout |
 | [dsh-browser-automation](plugins/dsh-browser-automation/README.en.md) | `0.1.0-rc.1` | Local acceptance passed (not on npm) | Self-contained pnpm workspace; per-file 100% coverage gate; real-harness install acceptance |
+| [dsh-llm-local-token](plugins/dsh-llm-local-token/README.md) | `1.2.0` | latest release (npm publish in progress) | self-contained Node.js package; git URL install works today |
 
 ### dsh-session-supervisor
 
@@ -54,6 +55,18 @@ node scripts/exports-check.mjs
 
 Real-harness acceptance (run inside a DeepSeek Harness checkout, isolated DSH_HOME): `node plugins/dsh-browser-automation/scripts/acceptance.mjs` — CLI install → composed dump → official boot() mount assertions → tarball pack/install → keyless read-only call → uninstall; the whole chain exits 0. Compatibility baseline: harness local `master` (`47f94385`), Node `^22.19.0 || >=24.0.0`, pnpm 11 (corepack-pinned), Chrome 151 (verified on macOS); other platforms per [docs/compatibility.md](plugins/dsh-browser-automation/docs/compatibility.md).
 
+### dsh-llm-local-token
+
+LLM provider / model routing / credentials-and-auth plugin: serves LLM calls with the OAuth tokens your local Codex CLI and Claude Code already hold, without a separately configured API key. It contributes `openai-codex` and `anthropic` provider routes plus a subscription-usage badge for the currently selected provider. See [README.md](plugins/dsh-llm-local-token/README.md) (中文：[README.zh.md](plugins/dsh-llm-local-token/README.zh.md)).
+
+Self-contained Node.js package, installable from git today; npm package `dsh-llm-local-token` is being published:
+
+```sh
+dsh plugin --profile web add https://github.com/tianxia--/dsh-llm-local-token.git
+```
+
+Compatibility baseline: Node `>=22.13.0` and a DSH profile containing `dsh-base` (which provides `@deepseek-ai/dsh-llm-pi-ai` and `@earendil-works/pi-ai`). Requires a signed-in local Codex CLI or Claude Code; routes with missing credentials are skipped.
+
 ## Repository layout
 
 ```
@@ -61,6 +74,7 @@ plugins/                        one directory per plugin; each is a self-contain
   dsh-session-supervisor/       pnpm package; .github/ keeps its standalone CI config
   dsh-dream-reflection/         source package (build/test plane lives in a harness checkout)
   dsh-browser-automation/       self-contained pnpm workspace (four packages + acceptance script)
+  dsh-llm-local-token/          self-contained Node.js package (OAuth provider routes + usage badge)
 .github/workflows/              collection-level CI (root-level workflows only)
 ```
 
@@ -68,8 +82,8 @@ plugins/                        one directory per plugin; each is a self-contain
 
 ## Security
 
-Each plugin ships its own security docs: [SECURITY.md](plugins/dsh-session-supervisor/SECURITY.md) / [threat model](plugins/dsh-session-supervisor/docs/threat-model.md) for dsh-session-supervisor; [SECURITY.md](plugins/dsh-dream-reflection/SECURITY.md) / [THREAT_MODEL.md](plugins/dsh-dream-reflection/THREAT_MODEL.md) for dsh-dream-reflection; [SECURITY.md](plugins/dsh-browser-automation/SECURITY.md) / [threat model](plugins/dsh-browser-automation/docs/threat-model.md) for dsh-browser-automation. Report vulnerabilities per the plugin's disclosure policy; do not file public issues with exploit details.
+Each plugin handles security issues according to its own docs: [SECURITY.md](plugins/dsh-session-supervisor/SECURITY.md) / [threat model](plugins/dsh-session-supervisor/docs/threat-model.md) for dsh-session-supervisor; [SECURITY.md](plugins/dsh-dream-reflection/SECURITY.md) / [THREAT_MODEL.md](plugins/dsh-dream-reflection/THREAT_MODEL.md) for dsh-dream-reflection; [SECURITY.md](plugins/dsh-browser-automation/SECURITY.md) / [threat model](plugins/dsh-browser-automation/docs/threat-model.md) for dsh-browser-automation; use the upstream issue flow for dsh-llm-local-token. Do not file public issues with exploit details.
 
 ## License
 
-Each plugin is licensed under its own terms — all three are MIT. See the `LICENSE` file inside each plugin directory. The repository-level files are MIT-licensed as well (`LICENSE` at the root).
+Each plugin is licensed under its own terms — all four are MIT. See the `LICENSE` file inside each plugin directory. The repository-level files are MIT-licensed as well (`LICENSE` at the root).
